@@ -1,0 +1,519 @@
+swagger: '2.0'
+info:
+  title: soap-finacle
+  x-ibm-name: soap-finacle
+  version: 1.0.0
+x-ibm-configuration:
+  cors:
+    enabled: true
+  gateway: datapower-api-gateway
+  type: rest
+  phase: realized
+  enforced: true
+  testable: true
+  assembly:
+    execute:
+      - gatewayscript:
+          version: 2.0.0
+          title: gatewayscript
+          source: "var apim = require('apim');\r\nvar soapResponse =\r\n`<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">\r\n    <soapenv:Body>\r\n        <dlwmin:executeServiceResponse xmlns:dlwmin=\"http://endpoint.fip.infosys.com\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\r\n            <executeServiceReturn xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xsi:type=\"xs:string\"><FIXML xsi:schemaLocation=\"http://www.finacle.com/fixml executeFinacleScript.xsd\" xmlns=\"http://www.finacle.com/fixml\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\r\n<Header>\r\n<ResponseHeader>\r\n<RequestMessageKey>\r\n<RequestUUID> PAUL_06</RequestUUID>\r\n<ServiceRequestId>executeFinacleScript</ServiceRequestId>\r\n<ServiceRequestVersion>10.2</ServiceRequestVersion>\r\n<ChannelId>JHA</ChannelId>\r\n</RequestMessageKey>\r\n<ResponseMessageInfo>\r\n<BankId>01</BankId>\r\n<TimeZone>GMT+05:30</TimeZone>\r\n<MessageDateTime>2025-08-25T15:15:25.366</MessageDateTime>\r\n</ResponseMessageInfo><UBUSTransaction>\r\n<Id/>\r\n<Status/>\r\n</UBUSTransaction>\r\n<HostTransaction>\r\n<Id/>\r\n<Status>SUCCESS</Status>\r\n</HostTransaction>\r\n<HostParentTransaction>\r\n<Id/>\r\n<Status/>\r\n</HostParentTransaction>\r\n<CustomInfo/>\r\n</ResponseHeader>\r\n</Header>\r\n<Body>\r\n<executeFinacleScriptResponse>\r\n<ExecuteFinacleScriptOutputVO>\r\n</ExecuteFinacleScriptOutputVO><executeFinacleScript_CustomData>\r\n<ACCOUNT_NUMBER>606000725422</ACCOUNT_NUMBER><CLOSING_BALANCE>1688.44</CLOSING_BALANCE><OPENING_BALANCE>1688.44</OPENING_BALANCE><STATUS>S</STATUS><sucFaiFlag>S</sucFaiFlag><message>SUCCESS</message></executeFinacleScript_CustomData>\r\n</executeFinacleScriptResponse></Body></FIXML></executeServiceReturn>\r\n        </dlwmin:executeServiceResponse>\r\n    </soapenv:Body>\r\n</soapenv:Envelope>`;\r\n\r\n// Replace the outbound payload with SOAP request\r\napim.setvariable('message.body', soapResponse);\r\napim.setvariable('message.headers.Content-Type', 'application/xml');\r\n"
+      - map:
+          inputs:
+            input:
+              schema:
+                $ref: '#/definitions/respFromAPISuccess'
+              variable: message.body
+              content: application/xml
+          outputs:
+            output:
+              schema:
+                $ref: '#/definitions/respSuccessCasejson'
+              variable: message.body
+              content: application/json
+          actions:
+            - set: output.response.body.finacleAcOpenCloseBalResponse.message
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.message
+            - set: output.response.body.finacleAcOpenCloseBalResponse.suc_fai_flag
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.sucFaiFlag
+            - set: output.response.body.finacleAcOpenCloseBalResponse.status
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.STATUS
+            - set: >-
+                output.response.body.finacleAcOpenCloseBalResponse.opening_balance
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.OPENING_BALANCE
+            - set: >-
+                output.response.body.finacleAcOpenCloseBalResponse.closing_balance
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.CLOSING_BALANCE
+            - set: >-
+                output.response.body.finacleAcOpenCloseBalResponse.account_number
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.ACCOUNT_NUMBER
+            - set: output.response.header.requestUUID
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.RequestMessageKey.RequestUUID
+            - set: output.response.header.channelId
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.RequestMessageKey.ChannelId
+            - set: output.response.header.status
+              from: >-
+                input.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.HostTransaction.Status
+          version: 2.1.0
+          title: map
+          options:
+            mapEmulateV4EmptyJSONObject: false
+            mapEmulateV4DefaultRequiredProps: false
+            mapEnablePostProcessingJSON: false
+            mapReferenceLimit: 1
+  properties:
+    target-url:
+      value: http://example.com/operation-name
+      description: The URL of the target service
+      encoded: false
+  activity-log:
+    enabled: true
+    success-content: activity
+    error-content: payload
+basePath: /sr
+paths:
+  /:
+    get:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    put:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    post:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    delete:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    head:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    patch:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+schemes:
+  - https
+definitions:
+  respFromAPI:
+    type: object
+    properties:
+      Envelope:
+        type: object
+        properties:
+          Body:
+            type: object
+            properties:
+              executeServiceResponse:
+                type: object
+                properties:
+                  executeServiceReturn:
+                    type: object
+                    properties:
+                      FIXML:
+                        type: object
+                        properties:
+                          Header:
+                            type: object
+                            properties:
+                              ResponseHeader:
+                                type: object
+                                properties:
+                                  RequestMessageKey:
+                                    type: object
+                                    properties:
+                                      RequestUUID:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      ServiceRequestId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      ServiceId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      ServiceRequestVersion:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      ServiceVersion:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      ChannelId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      OriginatorId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      LanguageId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                  ResponseMessageInfo:
+                                    type: object
+                                    properties:
+                                      BankId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      TimeZone:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      MessageDateTime:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                  UBUSTransaction:
+                                    type: object
+                                    properties:
+                                      Id:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      Status:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                  HostTransaction:
+                                    type: object
+                                    properties:
+                                      Id:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      Status:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                  HostParentTransaction:
+                                    type: object
+                                    properties:
+                                      Id:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      Status:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                xml:
+                                  namespace: ''
+                            xml:
+                              namespace: ''
+                          Body:
+                            type: object
+                            properties:
+                              Error:
+                                type: object
+                                properties:
+                                  FISystemException:
+                                    type: object
+                                    properties:
+                                      ErrorDetail:
+                                        type: object
+                                        properties:
+                                          ErrorCode:
+                                            type: string
+                                            xml:
+                                              namespace: ''
+                                          ErrorDesc:
+                                            type: string
+                                            xml:
+                                              namespace: ''
+                                          ErrorType:
+                                            type: string
+                                            xml:
+                                              namespace: ''
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                xml:
+                                  namespace: ''
+                            xml:
+                              namespace: ''
+                          schemaLocation:
+                            type: string
+                            xml:
+                              attribute: true
+                              prefix: xsi
+                        xml:
+                          namespace: http://www.w3.org/2001/XMLSchema-instance
+                      type:
+                        type: string
+                        xml:
+                          attribute: true
+                          prefix: xsi
+                    xml:
+                      namespace: http://www.w3.org/2001/XMLSchema
+                xml:
+                  namespace: http://endpoint.fip.infosys.com
+                  prefix: dlwmin
+        xml:
+          namespace: http://schemas.xmlsoap.org/soap/envelope/
+          prefix: soapenv
+    xml:
+      namespace: ''
+    example: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">\r\n    <soapenv:Body>\r\n        <dlwmin:executeServiceResponse xmlns:dlwmin=\"http://endpoint.fip.infosys.com\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\r\n            <executeServiceReturn xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xsi:type=\"xs:string\">\r\n                <FIXML xsi:schemaLocation=\"http://www.finacle.com/fixml executeFinacleScript.xsd\" xmlns=\"http://www.finacle.com/fixml\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\r\n                    <Header>\r\n                        <ResponseHeader>\r\n                            <RequestMessageKey>\r\n                                <GlobalUUID/>\r\n                                <RequestUUID> PAUL_06</RequestUUID>\r\n                                <ServiceRequestId>executeFinacleScript</ServiceRequestId>\r\n                                <ServiceId>executeFinacleScript</ServiceId>\r\n                                <ServiceRequestVersion>10.2</ServiceRequestVersion>\r\n                                <ServiceVersion>10.2</ServiceVersion>\r\n                                <ChannelId>COR</ChannelId>\r\n                                <OriginatorId>COR</OriginatorId>\r\n                                <OriginatorInstanceId/>\r\n                                <OriginatorVersion/>\r\n                                <LanguageId>en_US</LanguageId>\r\n                            </RequestMessageKey>\r\n                            <ResponseMessageInfo>\r\n                                <BankId>01</BankId>\r\n                                <TimeZone>GMT+05:30</TimeZone>\r\n                                <MessageDateTime>2025-08-25T12:27:09.034</MessageDateTime>\r\n                            </ResponseMessageInfo>\r\n                            <UBUSTransaction>\r\n                                <Id>null</Id>\r\n                                <Status>FAILED</Status>\r\n                            </UBUSTransaction>\r\n                            <HostTransaction>\r\n                                <Id>E0000</Id>\r\n                                <Status>FAILURE</Status>\r\n                            </HostTransaction>\r\n                            <HostParentTransaction>\r\n                                <Id>null</Id>\r\n                                <Status>null</Status>\r\n                            </HostParentTransaction>\r\n                            <CustomInfo/>\r\n                        </ResponseHeader>\r\n                    </Header>\r\n                    <Body>\r\n                        <Error>\r\n                            <FISystemException>\r\n                                <ErrorDetail>\r\n                                    <ErrorCode>45003</ErrorCode>\r\n                                    <ErrorDesc>Finacle system error occurred. Contact system administrator for more details.</ErrorDesc>\r\n                                    <ErrorType>SE</ErrorType>\r\n                                </ErrorDetail>\r\n                            </FISystemException>\r\n                        </Error>\r\n                    </Body>\r\n                </FIXML>\r\n            </executeServiceReturn>\r\n        </dlwmin:executeServiceResponse>\r\n    </soapenv:Body>\r\n</soapenv:Envelope>"
+  respFrameJson:
+    type: object
+    properties:
+      response:
+        type: object
+        properties:
+          header:
+            type: object
+            properties:
+              requestUUID:
+                type: string
+              channelId:
+                type: string
+              status:
+                type: string
+          error:
+            type: object
+            properties:
+              errorCode:
+                type: string
+              errorDesc:
+                type: string
+    example: >-
+      {"response":{"header":{"requestUUID":"7072263289438208","channelId":"COR","status":"failed"},"error":{"errorCode":"162","errorDesc":"Account
+      does not exist"}}}
+  respSuccessCasejson:
+    type: object
+    properties:
+      response:
+        type: object
+        properties:
+          header:
+            type: object
+            properties:
+              requestUUID:
+                type: string
+              channelId:
+                type: string
+              status:
+                type: string
+          body:
+            type: object
+            properties:
+              finacleAcOpenCloseBalResponse:
+                type: object
+                properties:
+                  account_number:
+                    type: string
+                  closing_balance:
+                    type: string
+                  opening_balance:
+                    type: string
+                  status:
+                    type: string
+                  suc_fai_flag:
+                    type: string
+                  message:
+                    type: string
+    example: >-
+      {"response":{"header":{"requestUUID":"
+      PAUL_08","channelId":"COR","status":"success"},"body":{"finacleAcOpenCloseBalResponse":{"account_number":"606000725422","closing_balance":"1688.44","opening_balance":"1688.44","status":"S","suc_fai_flag":"S","message":"SUCCESS"}}}}
+  respFromAPISuccess:
+    type: object
+    properties:
+      Envelope:
+        type: object
+        properties:
+          Body:
+            type: object
+            properties:
+              executeServiceResponse:
+                type: object
+                properties:
+                  executeServiceReturn:
+                    type: object
+                    properties:
+                      FIXML:
+                        type: object
+                        properties:
+                          Header:
+                            type: object
+                            properties:
+                              ResponseHeader:
+                                type: object
+                                properties:
+                                  RequestMessageKey:
+                                    type: object
+                                    properties:
+                                      RequestUUID:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      ServiceRequestId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      ServiceRequestVersion:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      ChannelId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                  ResponseMessageInfo:
+                                    type: object
+                                    properties:
+                                      BankId:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      TimeZone:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      MessageDateTime:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                  UBUSTransaction:
+                                    type: object
+                                    xml:
+                                      namespace: ''
+                                  HostTransaction:
+                                    type: object
+                                    properties:
+                                      Status:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                  HostParentTransaction:
+                                    type: object
+                                    xml:
+                                      namespace: ''
+                                xml:
+                                  namespace: ''
+                            xml:
+                              namespace: ''
+                          Body:
+                            type: object
+                            properties:
+                              executeFinacleScriptResponse:
+                                type: object
+                                properties:
+                                  ExecuteFinacleScriptOutputVO:
+                                    type: string
+                                    xml:
+                                      namespace: ''
+                                  executeFinacleScript_CustomData:
+                                    type: object
+                                    properties:
+                                      ACCOUNT_NUMBER:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      CLOSING_BALANCE:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      OPENING_BALANCE:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      STATUS:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      sucFaiFlag:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                      message:
+                                        type: string
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                xml:
+                                  namespace: ''
+                            xml:
+                              namespace: ''
+                          schemaLocation:
+                            type: string
+                            xml:
+                              attribute: true
+                              prefix: xsi
+                        xml:
+                          namespace: http://www.w3.org/2001/XMLSchema-instance
+                      type:
+                        type: string
+                        xml:
+                          attribute: true
+                          prefix: xsi
+                    xml:
+                      namespace: http://www.w3.org/2001/XMLSchema
+                xml:
+                  namespace: http://endpoint.fip.infosys.com
+                  prefix: dlwmin
+        xml:
+          namespace: http://schemas.xmlsoap.org/soap/envelope/
+          prefix: soapenv
+    xml:
+      namespace: ''
+    example: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">\r\n    <soapenv:Body>\r\n        <dlwmin:executeServiceResponse xmlns:dlwmin=\"http://endpoint.fip.infosys.com\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\r\n            <executeServiceReturn xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xsi:type=\"xs:string\"><FIXML xsi:schemaLocation=\"http://www.finacle.com/fixml executeFinacleScript.xsd\" xmlns=\"http://www.finacle.com/fixml\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\r\n<Header>\r\n<ResponseHeader>\r\n<RequestMessageKey>\r\n<RequestUUID> PAUL_06</RequestUUID>\r\n<ServiceRequestId>executeFinacleScript</ServiceRequestId>\r\n<ServiceRequestVersion>10.2</ServiceRequestVersion>\r\n<ChannelId>JHA</ChannelId>\r\n</RequestMessageKey>\r\n<ResponseMessageInfo>\r\n<BankId>01</BankId>\r\n<TimeZone>GMT+05:30</TimeZone>\r\n<MessageDateTime>2025-08-25T15:15:25.366</MessageDateTime>\r\n</ResponseMessageInfo><UBUSTransaction>\r\n<Id/>\r\n<Status/>\r\n</UBUSTransaction>\r\n<HostTransaction>\r\n<Id/>\r\n<Status>SUCCESS</Status>\r\n</HostTransaction>\r\n<HostParentTransaction>\r\n<Id/>\r\n<Status/>\r\n</HostParentTransaction>\r\n<CustomInfo/>\r\n</ResponseHeader>\r\n</Header>\r\n<Body>\r\n<executeFinacleScriptResponse>\r\n<ExecuteFinacleScriptOutputVO>\r\n</ExecuteFinacleScriptOutputVO><executeFinacleScript_CustomData>\r\n<ACCOUNT_NUMBER>606000725422</ACCOUNT_NUMBER><CLOSING_BALANCE>1688.44</CLOSING_BALANCE><OPENING_BALANCE>1688.44</OPENING_BALANCE><STATUS>S</STATUS><sucFaiFlag>S</sucFaiFlag><message>SUCCESS</message></executeFinacleScript_CustomData>\r\n</executeFinacleScriptResponse></Body></FIXML></executeServiceReturn>\r\n        </dlwmin:executeServiceResponse>\r\n    </soapenv:Body>\r\n</soapenv:Envelope>"

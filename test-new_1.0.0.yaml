@@ -1,0 +1,230 @@
+swagger: '2.0'
+info:
+  title: Test-Request
+  x-ibm-name: test-new
+  version: 1.0.0
+x-ibm-configuration:
+  cors:
+    enabled: true
+  gateway: datapower-api-gateway
+  type: rest
+  phase: realized
+  enforced: true
+  testable: true
+  assembly:
+    execute:
+      - map:
+          inputs:
+            JSONRequest:
+              schema:
+                type: object
+                properties:
+                  request:
+                    type: object
+                    properties:
+                      header:
+                        type: object
+                        properties:
+                          requestUUID:
+                            type: string
+                          channelId:
+                            type: string
+                      body:
+                        type: object
+                        properties:
+                          finacleAcOpenCloseBalRequest:
+                            type: object
+                            properties:
+                              foracid:
+                                type: string
+                              asOnDate:
+                                type: string
+              variable: message.body
+              content: application/json
+          outputs:
+            SOAPRequest:
+              schema:
+                type: object
+                properties:
+                  FIXML:
+                    type: object
+                    properties:
+                      Header:
+                        type: object
+                        properties:
+                          RequestHeader:
+                            type: object
+                            properties:
+                              MessageKey:
+                                type: object
+                                properties:
+                                  RequestUUID:
+                                    type: string
+                                  ServiceRequestId:
+                                    type: string
+                                  ServiceRequestVersion:
+                                    type: string
+                                  ChannelId:
+                                    type: string
+                                xml:
+                                  namespace: ''
+                              RequestMessageInfo:
+                                type: object
+                                properties:
+                                  MessageDateTime:
+                                    type: string
+                                xml:
+                                  namespace: ''
+                              Security:
+                                type: object
+                                properties:
+                                  Token:
+                                    type: object
+                                    properties:
+                                      PasswordToken:
+                                        type: object
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                xml:
+                                  namespace: ''
+                            xml:
+                              namespace: ''
+                        xml:
+                          namespace: ''
+                      Body:
+                        type: object
+                        properties:
+                          executeFinacleScriptRequest:
+                            type: object
+                            properties:
+                              ExecuteFinacleScriptInputVO:
+                                type: object
+                                properties:
+                                  requestId:
+                                    type: string
+                                xml:
+                                  namespace: ''
+                              executeFinacleScript_CustomData:
+                                type: object
+                                properties:
+                                  foracid:
+                                    type: string
+                                  asOnDate:
+                                    type: string
+                                xml:
+                                  namespace: ''
+                            xml:
+                              namespace: ''
+                        xml:
+                          namespace: ''
+                      schemaLocation:
+                        type: string
+                        xml:
+                          attribute: true
+                          prefix: xsi
+                    xml:
+                      namespace: http://www.w3.org/2001/XMLSchema-instance
+              variable: message.body
+              content: text/xml
+          actions:
+            - set: SOAPRequest.FIXML.Header.RequestHeader.MessageKey.RequestUUID
+              from: JSONRequest.request.header.requestUUID
+            - set: >-
+                SOAPRequest.FIXML.Body.executeFinacleScriptRequest.executeFinacleScript_CustomData.foracid
+              from: JSONRequest.request.body.finacleAcOpenCloseBalRequest.foracid
+            - set: >-
+                SOAPRequest.FIXML.Body.executeFinacleScriptRequest.executeFinacleScript_CustomData.asOnDate
+              from: JSONRequest.request.body.finacleAcOpenCloseBalRequest.asOnDate
+            - set: SOAPRequest.FIXML.Header.RequestHeader.MessageKey.ChannelId
+              from: JSONRequest.request.header.channelId
+            - set: $item
+              value: executeFinacleScript
+              default: executeFinacleScript
+            - set: $item
+              value: session.output.write("executeFinacleScript");
+            - set: $item
+              default: executeFinacleScript
+            - set: $item
+              value: context.get('ServiceRequestId');
+            - set: $item
+              value: IBL1069_balFetch.scr
+            - set: $item
+              default: newvalue
+          version: 2.1.0
+          title: map
+          options:
+            mapEmulateV4EmptyJSONObject: false
+            mapEmulateV4DefaultRequiredProps: false
+            mapEnablePostProcessingJSON: false
+            mapReferenceLimit: 1
+      - xslt:
+          version: 2.1.0
+          title: xslt
+          input: true
+          serialize-output: false
+          source: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">\r\n  <xsl:output method=\"xml\" indent=\"yes\" cdata-section-elements=\"arg_0_0\"/>\r\n\r\n  <xsl:template match=\"/\">\r\n    <soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">\r\n   <soapenv:Body>\r\n      <NS1:executeService xmlns:NS1=\"http://webservice.fiusb.ci.infosys.com\">\r\n         <arg_0_0>\r\n            <xsl:text disable-output-escaping=\"yes\">&lt;![CDATA[</xsl:text>\r\n            <xsl:copy-of select=\".\"/>\r\n            <xsl:text disable-output-escaping=\"yes\">]]&gt;</xsl:text>\r\n          </arg_0_0>\r\n      </NS1:executeService>\r\n   </soapenv:Body>\r\n</soapenv:Envelope>\r\n  </xsl:template>\r\n</xsl:stylesheet>"
+          compile-settings: {}
+  properties:
+    target-url:
+      value: http://example.com/operation-name
+      description: The URL of the target service
+      encoded: false
+  activity-log:
+    enabled: true
+    success-content: activity
+    error-content: payload
+basePath: /test-new
+paths:
+  /:
+    get:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    put:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    post:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    delete:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    head:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    patch:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+schemes:
+  - https

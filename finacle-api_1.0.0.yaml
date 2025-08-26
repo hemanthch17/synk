@@ -1,0 +1,313 @@
+swagger: '2.0'
+info:
+  title: finacle-API
+  x-ibm-name: finacle-api
+  version: 1.0.0
+x-ibm-configuration:
+  cors:
+    enabled: true
+  gateway: datapower-api-gateway
+  type: rest
+  phase: realized
+  enforced: true
+  testable: true
+  assembly:
+    execute:
+      - map:
+          inputs:
+            input:
+              schema:
+                $ref: '#/definitions/jsonReqFinac'
+              variable: request.body
+              content: application/json
+          outputs:
+            output:
+              schema:
+                type: object
+                properties:
+                  FIXML:
+                    type: object
+                    properties:
+                      Header:
+                        type: object
+                        properties:
+                          RequestHeader:
+                            type: object
+                            properties:
+                              MessageKey:
+                                type: object
+                                properties:
+                                  RequestUUID:
+                                    type: string
+                                  ServiceRequestId:
+                                    type: string
+                                  ServiceRequestVersion:
+                                    type: string
+                                  ChannelId:
+                                    type: string
+                                xml:
+                                  namespace: ''
+                              RequestMessageInfo:
+                                type: object
+                                properties:
+                                  MessageDateTime:
+                                    type: string
+                                xml:
+                                  namespace: ''
+                              Security:
+                                type: object
+                                properties:
+                                  Token:
+                                    type: object
+                                    properties:
+                                      PasswordToken:
+                                        type: object
+                                        xml:
+                                          namespace: ''
+                                    xml:
+                                      namespace: ''
+                                xml:
+                                  namespace: ''
+                            xml:
+                              namespace: ''
+                        xml:
+                          namespace: ''
+                      Body:
+                        type: object
+                        properties:
+                          executeFinacleScriptRequest:
+                            type: object
+                            properties:
+                              ExecuteFinacleScriptInputVO:
+                                type: object
+                                properties:
+                                  requestId:
+                                    type: string
+                                xml:
+                                  namespace: ''
+                              executeFinacleScript_CustomData:
+                                type: object
+                                properties:
+                                  foracid:
+                                    type: string
+                                  asOnDate:
+                                    type: string
+                                xml:
+                                  namespace: ''
+                            xml:
+                              namespace: ''
+                        xml:
+                          namespace: ''
+                      schemaLocation:
+                        type: string
+                        xml:
+                          attribute: true
+                          prefix: xsi
+                    xml:
+                      namespace: http://www.w3.org/2001/XMLSchema-instance
+              variable: message.body
+              content: application/xml
+          actions:
+            - set: output.FIXML.Header.RequestHeader.MessageKey.RequestUUID
+              from: input.request.header.requestUUID
+            - set: output.FIXML.Header.RequestHeader.MessageKey.ChannelId
+              from: input.request.header.channelId
+            - set: >-
+                output.FIXML.Body.executeFinacleScriptRequest.executeFinacleScript_CustomData.foracid
+              from: input.request.body.finacleAcOpenCloseBalRequest.foracid
+            - set: >-
+                output.FIXML.Body.executeFinacleScriptRequest.executeFinacleScript_CustomData.asOnDate
+              from: input.request.body.finacleAcOpenCloseBalRequest.asOnDate
+            - set: $item
+              default: executeFinacleScript
+            - set: $item
+              value: '10.2'
+          version: 2.1.0
+          title: map
+          options:
+            mapEmulateV4EmptyJSONObject: false
+            mapEmulateV4DefaultRequiredProps: false
+            mapEnablePostProcessingJSON: false
+            mapReferenceLimit: 1
+      - xslt:
+          version: 2.1.0
+          title: xslt
+          input: false
+          serialize-output: false
+          source: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">\r\n  <xsl:output method=\"xml\" indent=\"yes\" cdata-section-elements=\"arg_0_0\"/>\r\n  <xsl:template match=\"node()\">\r\n    <SOAP_Domain_Msg>\r\n      <Body>\r\n        <NS1:executeService xmlns:NS1=\"http://webservice.fiusb.ci.infosys.com\">\r\n          <arg_0_0>\r\n          <xsl:copy>\r\n          <xsl:apply-templates select=\"node()\" disable-output-escaping=\"yes\"/>\r\n          </xsl:copy>\r\n          </arg_0_0>\r\n        </NS1:executeService>\r\n      </Body>\r\n    </SOAP_Domain_Msg>\r\n  </xsl:template>\r\n</xsl:stylesheet>"
+          compile-settings: {}
+  properties:
+    target-url:
+      value: http://example.com/operation-name
+      description: The URL of the target service
+      encoded: false
+  activity-log:
+    enabled: true
+    success-content: activity
+    error-content: payload
+basePath: /finacle-api
+paths:
+  /:
+    get:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    put:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    post:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    delete:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    head:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    patch:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+schemes:
+  - https
+definitions:
+  soapfinacReq:
+    type: object
+    properties:
+      FIXML:
+        type: object
+        properties:
+          Header:
+            type: object
+            properties:
+              RequestHeader:
+                type: object
+                properties:
+                  MessageKey:
+                    type: object
+                    properties:
+                      RequestUUID:
+                        type: string
+                      ServiceRequestId:
+                        type: string
+                      ServiceRequestVersion:
+                        type: string
+                      ChannelId:
+                        type: string
+                    xml:
+                      namespace: ''
+                  RequestMessageInfo:
+                    type: object
+                    properties:
+                      MessageDateTime:
+                        type: string
+                    xml:
+                      namespace: ''
+                  Security:
+                    type: object
+                    properties:
+                      Token:
+                        type: object
+                        properties:
+                          PasswordToken:
+                            type: object
+                            xml:
+                              namespace: ''
+                        xml:
+                          namespace: ''
+                    xml:
+                      namespace: ''
+                xml:
+                  namespace: ''
+            xml:
+              namespace: ''
+          Body:
+            type: object
+            properties:
+              executeFinacleScriptRequest:
+                type: object
+                properties:
+                  ExecuteFinacleScriptInputVO:
+                    type: object
+                    properties:
+                      requestId:
+                        type: string
+                    xml:
+                      namespace: ''
+                  executeFinacleScript_CustomData:
+                    type: object
+                    properties:
+                      foracid:
+                        type: string
+                      asOnDate:
+                        type: string
+                    xml:
+                      namespace: ''
+                xml:
+                  namespace: ''
+            xml:
+              namespace: ''
+          schemaLocation:
+            type: string
+            xml:
+              attribute: true
+              prefix: xsi
+        xml:
+          namespace: http://www.w3.org/2001/XMLSchema-instance
+    xml:
+      namespace: ''
+    example: "<FIXML xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\r\n                       xsi:schemaLocation=\"http://www.finacle.com/fixml executeFinacleScript.xsd\">\r\n                    <Header>\r\n                        <RequestHeader>\r\n                            <MessageKey>\r\n                                <RequestUUID>PAUL_08</RequestUUID>\r\n                                <ServiceRequestId>executeFinacleScript</ServiceRequestId>\r\n                                <ServiceRequestVersion>10.2</ServiceRequestVersion>\r\n                                <ChannelId>COR</ChannelId>\r\n                            </MessageKey>\r\n                            <RequestMessageInfo>\r\n                                <MessageDateTime>2025-08-20T12:42:50.082446Z</MessageDateTime>\r\n                            </RequestMessageInfo>\r\n                            <Security>\r\n                                <Token>\r\n                                    <PasswordToken>\r\n                                        <UserId></UserId>\r\n                                        <Password></Password>\r\n                                    </PasswordToken>\r\n                                </Token>\r\n                            </Security>\r\n                        </RequestHeader>\r\n                    </Header>\r\n                    <Body>\r\n                        <executeFinacleScriptRequest>\r\n                            <ExecuteFinacleScriptInputVO>\r\n                                <requestId>IBL1069_balFetch.scr</requestId>\r\n                            </ExecuteFinacleScriptInputVO>\r\n                            <executeFinacleScript_CustomData>\r\n                                <foracid>606000725422</foracid>\r\n                                <asOnDate>07-01-2025</asOnDate>\r\n                            </executeFinacleScript_CustomData>\r\n                        </executeFinacleScriptRequest>\r\n                    </Body>\r\n                </FIXML>"
+  jsonReqFinac:
+    type: object
+    properties:
+      request:
+        type: object
+        properties:
+          header:
+            type: object
+            properties:
+              requestUUID:
+                type: string
+              channelId:
+                type: string
+          body:
+            type: object
+            properties:
+              finacleAcOpenCloseBalRequest:
+                type: object
+                properties:
+                  foracid:
+                    type: string
+                  asOnDate:
+                    type: string
+    example: >-
+      {"request":{"header":{"requestUUID":"
+      PAUL_08","channelId":"COR"},"body":{"finacleAcOpenCloseBalRequest":{"foracid":"606000725422","asOnDate":"07-01-2025"}}}}

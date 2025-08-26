@@ -1,0 +1,554 @@
+swagger: '2.0'
+info:
+  title: Response-Frame
+  x-ibm-name: response-frame
+  version: 1.0.0
+x-ibm-configuration:
+  cors:
+    enabled: true
+  gateway: datapower-api-gateway
+  type: rest
+  phase: realized
+  enforced: true
+  testable: true
+  assembly:
+    execute:
+      - parse:
+          version: 2.2.0
+          title: parse
+          parse-settings-reference:
+            default: apic-default-parsesettings
+      - xslt:
+          version: 2.1.0
+          title: xslt
+          input: true
+          serialize-output: false
+          source: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<xsl:stylesheet \r\n  version=\"1.0\" \r\n  xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"\r\n  xmlns:fixml=\"http://www.finacle.com/fixml\" \r\n  xmlns:apigw=\"http://www.ibm.com/xmlns/datapower/2017/11/apigateway\"\r\n  exclude-result-prefixes=\"fixml\"\r\n  extension-element-prefixes=\"apigw\">\r\n\r\n  <xsl:output method=\"text\" encoding=\"UTF-8\"/>\r\n\r\n  <xsl:template match=\"/\">\r\n    <xsl:if test=\"//fixml:HostTransaction/fixml:Status = 'SUCCESS'\">\r\n      <apigw:set-variable name=\"'payload'\" value=\"'SUCCESS'\"/>\r\n    </xsl:if>\r\n  </xsl:template>\r\n\r\n</xsl:stylesheet>\r\n"
+          compile-settings: {}
+      - switch:
+          version: 2.1.0
+          title: switch
+          case:
+            - condition: payload = 'SUCCESS'
+              execute:
+                - map:
+                    inputs:
+                      XMLRequest:
+                        schema:
+                          type: object
+                          properties:
+                            Envelope:
+                              type: object
+                              properties:
+                                Body:
+                                  type: object
+                                  properties:
+                                    executeServiceResponse:
+                                      type: object
+                                      properties:
+                                        executeServiceReturn:
+                                          type: object
+                                          properties:
+                                            FIXML:
+                                              type: object
+                                              properties:
+                                                Header:
+                                                  type: object
+                                                  properties:
+                                                    ResponseHeader:
+                                                      type: object
+                                                      properties:
+                                                        RequestMessageKey:
+                                                          type: object
+                                                          properties:
+                                                            RequestUUID:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            ServiceRequestId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            ServiceRequestVersion:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            ChannelId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                        ResponseMessageInfo:
+                                                          type: object
+                                                          properties:
+                                                            BankId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            TimeZone:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            MessageDateTime:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                        UBUSTransaction:
+                                                          type: object
+                                                          xml:
+                                                            namespace: ''
+                                                        HostTransaction:
+                                                          type: object
+                                                          properties:
+                                                            Status:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                        HostParentTransaction:
+                                                          type: object
+                                                          xml:
+                                                            namespace: ''
+                                                      xml:
+                                                        namespace: ''
+                                                  xml:
+                                                    namespace: ''
+                                                Body:
+                                                  type: object
+                                                  properties:
+                                                    executeFinacleScriptResponse:
+                                                      type: object
+                                                      properties:
+                                                        ExecuteFinacleScriptOutputVO:
+                                                          type: string
+                                                          xml:
+                                                            namespace: ''
+                                                        executeFinacleScript_CustomData:
+                                                          type: object
+                                                          properties:
+                                                            ACCOUNT_NUMBER:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            CLOSING_BALANCE:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            OPENING_BALANCE:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            STATUS:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            sucFaiFlag:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            message:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                      xml:
+                                                        namespace: ''
+                                                  xml:
+                                                    namespace: ''
+                                                schemaLocation:
+                                                  type: string
+                                                  xml:
+                                                    attribute: true
+                                                    prefix: xsi
+                                              xml:
+                                                namespace: >-
+                                                  http://www.w3.org/2001/XMLSchema-instance
+                                            type:
+                                              type: string
+                                              xml:
+                                                attribute: true
+                                                prefix: xsi
+                                          xml:
+                                            namespace: http://www.w3.org/2001/XMLSchema
+                                      xml:
+                                        namespace: http://endpoint.fip.infosys.com
+                                        prefix: dlwmin
+                              xml:
+                                namespace: http://schemas.xmlsoap.org/soap/envelope/
+                                prefix: soapenv
+                        variable: message.body
+                        content: application/xml
+                    outputs:
+                      JSONResponse:
+                        schema:
+                          type: object
+                          properties:
+                            response:
+                              type: object
+                              properties:
+                                header:
+                                  type: object
+                                  properties:
+                                    requestUUID:
+                                      type: string
+                                    channelId:
+                                      type: string
+                                    status:
+                                      type: string
+                                body:
+                                  type: object
+                                  properties:
+                                    finacleAcOpenCloseBalResponse:
+                                      type: object
+                                      properties:
+                                        account_number:
+                                          type: string
+                                        closing_balance:
+                                          type: string
+                                        opening_balance:
+                                          type: string
+                                        status:
+                                          type: string
+                                        suc_fai_flag:
+                                          type: string
+                                        message:
+                                          type: string
+                        variable: message.body
+                        content: application/json
+                    actions:
+                      - set: JSONResponse.response.header.requestUUID
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.RequestMessageKey.RequestUUID
+                      - set: JSONResponse.response.header.channelId
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.RequestMessageKey.ChannelId
+                      - set: >-
+                          JSONResponse.response.body.finacleAcOpenCloseBalResponse.account_number
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.ACCOUNT_NUMBER
+                      - set: >-
+                          JSONResponse.response.body.finacleAcOpenCloseBalResponse.closing_balance
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.CLOSING_BALANCE
+                      - set: >-
+                          JSONResponse.response.body.finacleAcOpenCloseBalResponse.opening_balance
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.OPENING_BALANCE
+                      - set: >-
+                          JSONResponse.response.body.finacleAcOpenCloseBalResponse.status
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.STATUS
+                      - set: >-
+                          JSONResponse.response.body.finacleAcOpenCloseBalResponse.suc_fai_flag
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.sucFaiFlag
+                      - set: >-
+                          JSONResponse.response.body.finacleAcOpenCloseBalResponse.message
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.executeFinacleScriptResponse.executeFinacleScript_CustomData.message
+                      - set: JSONResponse.response.header.status
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.HostTransaction.Status
+                    version: 2.1.0
+                    title: map
+                    options:
+                      mapEmulateV4EmptyJSONObject: false
+                      mapEmulateV4DefaultRequiredProps: false
+                      mapEnablePostProcessingJSON: false
+                      mapReferenceLimit: 1
+            - otherwise:
+                - map:
+                    inputs:
+                      XMLRequest:
+                        schema:
+                          type: object
+                          properties:
+                            Envelope:
+                              type: object
+                              properties:
+                                Body:
+                                  type: object
+                                  properties:
+                                    executeServiceResponse:
+                                      type: object
+                                      properties:
+                                        executeServiceReturn:
+                                          type: object
+                                          properties:
+                                            FIXML:
+                                              type: object
+                                              properties:
+                                                Header:
+                                                  type: object
+                                                  properties:
+                                                    ResponseHeader:
+                                                      type: object
+                                                      properties:
+                                                        RequestMessageKey:
+                                                          type: object
+                                                          properties:
+                                                            RequestUUID:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            ServiceRequestId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            ServiceId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            ServiceRequestVersion:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            ServiceVersion:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            ChannelId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            OriginatorId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            LanguageId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                        ResponseMessageInfo:
+                                                          type: object
+                                                          properties:
+                                                            BankId:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            TimeZone:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            MessageDateTime:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                        UBUSTransaction:
+                                                          type: object
+                                                          properties:
+                                                            Id:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            Status:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                        HostTransaction:
+                                                          type: object
+                                                          properties:
+                                                            Id:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            Status:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                        HostParentTransaction:
+                                                          type: object
+                                                          properties:
+                                                            Id:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                            Status:
+                                                              type: string
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                      xml:
+                                                        namespace: ''
+                                                  xml:
+                                                    namespace: ''
+                                                Body:
+                                                  type: object
+                                                  properties:
+                                                    Error:
+                                                      type: object
+                                                      properties:
+                                                        FISystemException:
+                                                          type: object
+                                                          properties:
+                                                            ErrorDetail:
+                                                              type: object
+                                                              properties:
+                                                                ErrorCode:
+                                                                  type: string
+                                                                  xml:
+                                                                    namespace: ''
+                                                                ErrorDesc:
+                                                                  type: string
+                                                                  xml:
+                                                                    namespace: ''
+                                                                ErrorType:
+                                                                  type: string
+                                                                  xml:
+                                                                    namespace: ''
+                                                              xml:
+                                                                namespace: ''
+                                                          xml:
+                                                            namespace: ''
+                                                      xml:
+                                                        namespace: ''
+                                                  xml:
+                                                    namespace: ''
+                                                schemaLocation:
+                                                  type: string
+                                                  xml:
+                                                    attribute: true
+                                                    prefix: xsi
+                                              xml:
+                                                namespace: >-
+                                                  http://www.w3.org/2001/XMLSchema-instance
+                                            type:
+                                              type: string
+                                              xml:
+                                                attribute: true
+                                                prefix: xsi
+                                          xml:
+                                            namespace: http://www.w3.org/2001/XMLSchema
+                                      xml:
+                                        namespace: http://endpoint.fip.infosys.com
+                                        prefix: dlwmin
+                              xml:
+                                namespace: http://schemas.xmlsoap.org/soap/envelope/
+                                prefix: soapenv
+                        variable: message.body
+                        content: application/xml
+                    outputs:
+                      JSONResponse:
+                        schema:
+                          type: object
+                          properties:
+                            response:
+                              type: object
+                              properties:
+                                header:
+                                  type: object
+                                  properties:
+                                    requestUUID:
+                                      type: string
+                                    channelId:
+                                      type: string
+                                    status:
+                                      type: string
+                                error:
+                                  type: object
+                                  properties:
+                                    errorCode:
+                                      type: string
+                                    errorDesc:
+                                      type: string
+                        variable: message.body
+                        content: application/json
+                    actions:
+                      - set: JSONResponse.response.header.requestUUID
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.RequestMessageKey.RequestUUID
+                      - set: JSONResponse.response.header.channelId
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.RequestMessageKey.ChannelId
+                      - set: JSONResponse.response.header.status
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Header.ResponseHeader.HostTransaction.Status
+                      - set: JSONResponse.response.error.errorCode
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.Error.FISystemException.ErrorDetail.ErrorCode
+                      - set: JSONResponse.response.error.errorDesc
+                        from: >-
+                          XMLRequest.Envelope.Body.executeServiceResponse.executeServiceReturn.FIXML.Body.Error.FISystemException.ErrorDetail.ErrorDesc
+                    version: 2.1.0
+                    title: map
+                    options:
+                      mapEmulateV4EmptyJSONObject: false
+                      mapEmulateV4DefaultRequiredProps: false
+                      mapEnablePostProcessingJSON: false
+                      mapReferenceLimit: 1
+  properties:
+    target-url:
+      value: http://example.com/operation-name
+      description: The URL of the target service
+      encoded: false
+  activity-log:
+    enabled: true
+    success-content: activity
+    error-content: payload
+basePath: /response-frame
+paths:
+  /:
+    get:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    put:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    post:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    delete:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    head:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+    patch:
+      responses:
+        '200':
+          description: success
+          schema:
+            type: string
+      consumes: []
+      produces: []
+schemes:
+  - https
